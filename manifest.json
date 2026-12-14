@@ -1,0 +1,145 @@
+{
+  "id": "skin-filmstrip",
+  "name": "Filmstrip",
+  "version": "0.1.0",
+  "minAppVersion": "0.1.4",
+  "description": "動画を 1 行ずつ、コマの帯と情報で並べる一覧のスキン。開かずに中身を流し見して選べます。",
+  "descriptionKey": "filmstrip.manifest.description",
+  "author": "WhiteCanvas",
+  "type": "skin",
+  "mediaFilter": {
+    "mediaType": "video"
+  },
+  "layout": {
+    "iconRail": false,
+    "leftPanel": true,
+    "rightPanel": false
+  },
+  "locales": {
+    "ja": "locales/ja.json",
+    "en": "locales/en.json"
+  },
+  "settings": {
+    "color_theme": {
+      "type": "theme",
+      "label": "カラーテーマ",
+      "labelKey": "filmstrip.settings.colorTheme.label",
+      "default": "graphite",
+      "options": {
+        "graphite": {
+          "label": "グラファイト",
+          "labelKey": "filmstrip.settings.colorTheme.graphite",
+          "vars": {
+            "--skin-accent": "#f2b84b",
+            "--skin-bg-base": "#0c0c0d",
+            "--skin-bg-surface": "#141416",
+            "--skin-bg-elevated": "#1d1d21",
+            "--skin-text-primary": "#f1f1f3",
+            "--skin-text-secondary": "#8d8d96",
+            "--skin-border": "#26262b"
+          }
+        },
+        "midnight": {
+          "label": "ミッドナイト",
+          "labelKey": "filmstrip.settings.colorTheme.midnight",
+          "vars": {
+            "--skin-accent": "#7aa2ff",
+            "--skin-bg-base": "#070910",
+            "--skin-bg-surface": "#0d111b",
+            "--skin-bg-elevated": "#161c2b",
+            "--skin-text-primary": "#eef1f8",
+            "--skin-text-secondary": "#8a92a8",
+            "--skin-border": "#1e2638"
+          }
+        },
+        "paper": {
+          "label": "ペーパー",
+          "labelKey": "filmstrip.settings.colorTheme.paper",
+          "vars": {
+            "--skin-accent": "#c2410c",
+            "--skin-bg-base": "#f6f5f2",
+            "--skin-bg-surface": "#ffffff",
+            "--skin-bg-elevated": "#ecebe6",
+            "--skin-text-primary": "#1c1b19",
+            "--skin-text-secondary": "#6e6b64",
+            "--skin-border": "#dddbd4"
+          }
+        }
+      }
+    },
+    "row_height": {
+      "type": "number",
+      "label": "行の高さ",
+      "labelKey": "filmstrip.settings.rowHeight.label",
+      "description": "96〜300 px（既定は 132）",
+      "descriptionKey": "filmstrip.settings.rowHeight.description",
+      "default": 132,
+      "min": 96,
+      "max": 300,
+      "step": 4
+    },
+    "show_thumb_in_strip": {
+      "type": "toggle",
+      "label": "帯の先頭にサムネイルを出す",
+      "labelKey": "filmstrip.settings.showThumbInStrip.label",
+      "description": "コマの帯の 1 枚目に、一覧のサムネイルを並べます",
+      "descriptionKey": "filmstrip.settings.showThumbInStrip.description",
+      "default": true
+    },
+    "hide_duplicate_frame": {
+      "type": "toggle",
+      "label": "サムネイルと同じ位置のコマを外す",
+      "labelKey": "filmstrip.settings.hideDuplicateFrame.label",
+      "description": "帯の先頭にサムネイルを出しているとき、同じ位置（1 秒以内）のコマを帯から外します。自動のサムネイルは 1 枚目のコマと同じ絵になるためです",
+      "descriptionKey": "filmstrip.settings.hideDuplicateFrame.description",
+      "default": true
+    },
+    "hover_play": {
+      "type": "toggle",
+      "label": "コマに乗せたら再生する",
+      "labelKey": "filmstrip.settings.hoverPlay.label",
+      "description": "コマにマウスを乗せると、その位置から 5 秒を無音でくり返します",
+      "descriptionKey": "filmstrip.settings.hoverPlay.description",
+      "default": true
+    },
+    "show_rating": {
+      "type": "toggle",
+      "label": "評価を出す",
+      "labelKey": "filmstrip.settings.showRating.label",
+      "default": true
+    },
+    "show_stats": {
+      "type": "toggle",
+      "label": "長さと大きさを出す",
+      "labelKey": "filmstrip.settings.showStats.label",
+      "default": true
+    },
+    "show_resolution": {
+      "type": "toggle",
+      "label": "解像度を出す",
+      "labelKey": "filmstrip.settings.showResolution.label",
+      "default": true
+    },
+    "show_dates": {
+      "type": "toggle",
+      "label": "日付を出す",
+      "labelKey": "filmstrip.settings.showDates.label",
+      "description": "更新日・追加日・最後に見た日を並べます",
+      "descriptionKey": "filmstrip.settings.showDates.description",
+      "default": true
+    },
+    "show_path": {
+      "type": "toggle",
+      "label": "フォルダのパスを出す",
+      "labelKey": "filmstrip.settings.showPath.label",
+      "default": true
+    },
+    "show_tags": {
+      "type": "toggle",
+      "label": "タグを出す",
+      "labelKey": "filmstrip.settings.showTags.label",
+      "default": true
+    }
+  },
+  "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"24\" height=\"24\" rx=\"3\" fill=\"#0c0c0d\"/><rect x=\"3\" y=\"5\" width=\"3.6\" height=\"5\" rx=\".6\" fill=\"#f2b84b\"/><rect x=\"7.2\" y=\"5\" width=\"3.6\" height=\"5\" rx=\".6\" fill=\"#f2b84b\" opacity=\".75\"/><rect x=\"11.4\" y=\"5\" width=\"3.6\" height=\"5\" rx=\".6\" fill=\"#f2b84b\" opacity=\".5\"/><rect x=\"16.4\" y=\"6\" width=\"4.6\" height=\"1.2\" rx=\".6\" fill=\"#8d8d96\"/><rect x=\"16.4\" y=\"8.2\" width=\"3\" height=\"1.2\" rx=\".6\" fill=\"#4a4a52\"/><rect x=\"3\" y=\"14\" width=\"3.6\" height=\"5\" rx=\".6\" fill=\"#f2b84b\" opacity=\".5\"/><rect x=\"7.2\" y=\"14\" width=\"3.6\" height=\"5\" rx=\".6\" fill=\"#f2b84b\" opacity=\".35\"/><rect x=\"11.4\" y=\"14\" width=\"3.6\" height=\"5\" rx=\".6\" fill=\"#f2b84b\" opacity=\".25\"/><rect x=\"16.4\" y=\"15\" width=\"4.6\" height=\"1.2\" rx=\".6\" fill=\"#8d8d96\"/><rect x=\"16.4\" y=\"17.2\" width=\"3\" height=\"1.2\" rx=\".6\" fill=\"#4a4a52\"/></svg>"
+}

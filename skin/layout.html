@@ -1,0 +1,247 @@
+<div class="fs-root" :class="'fs-root--' + rowSize" tabindex="-1" @keydown="onKey($event)" @vue:mounted="mountRoot($event.el)">
+
+  <tool-bar class="fs-bar">
+    <template v-slot:start>
+      <!-- バーガーはコアの部品。アイコンパネルを左端に固定する設定のときは自分で消える -->
+      <icon-rail-toggle />
+    </template>
+    <!-- 検索欄はデフォルト表示と同じく、バーの真ん中いっぱいに置く -->
+    <template v-slot:center>
+      <search-bar />
+    </template>
+    <!-- 並び替え・フィルターはコアの部品（タブの検索状態を変え、下の一覧もそれに従う）。検索欄と同じ行の右に -->
+    <template v-slot:end>
+      <button
+        v-if="missingVisible.length > 0"
+        class="fs-btn"
+        data-act="generate-visible"
+        :title="t('filmstrip.generateVisibleHint')"
+        @click="onGenerateVisible()"
+      >
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 4v8M10.5 4v8" stroke="currentColor" stroke-width="1.3"/></svg>
+        {{ t('filmstrip.generateVisible', { count: missingVisible.length }) }}
+      </button>
+      <sort-button />
+      <filter-panel />
+    </template>
+  </tool-bar>
+
+  <media-provider class="fs-provider">
+    <template v-slot:default="{ items, totalCount, loading, error, requestItemRange }">
+      <div
+        class="fs-body"
+        @vue:mounted="bindProvider(items, totalCount, requestItemRange)"
+        @vue:updated="bindProvider(items, totalCount, requestItemRange)"
+      >
+        <div v-if="loading" class="fs-message">{{ t('filmstrip.loading') }}</div>
+        <div v-else-if="error" class="fs-message fs-message--error">{{ error }}</div>
+        <div v-else-if="totalCount === 0" class="fs-message" data-act="empty">{{ t('filmstrip.empty') }}</div>
+        <div v-else class="fs-scroll" data-act="scroll" @vue:mounted="mountScroll($event.el)" @scroll.passive="onScroll()">
+          <div class="fs-canvas" :style="{ height: totalH + 'px' }">
+            <div
+              v-for="row in rows"
+              :key="row.id || ('n' + row.index)"
+              class="fs-row"
+              :class="{ 'fs-row--selected': row.index === selected, 'fs-row--absent': !!row.absent }"
+              :style="{ transform: 'translateY(' + row.top + 'px)', height: rowH + 'px' }"
+              :data-index="row.index"
+              :data-media-id="row.id"
+              @contextmenu.prevent="onRowContextMenu(row, $event)"
+            >
+              <!-- まだ読み込んでいない行（飛んだ直後）は形だけ -->
+              <template v-if="!row.item">
+                <div class="fs-strip fs-strip--skeleton" :style="{ width: stripW + 'px', height: frameH + 'px' }"></div>
+                <div class="fs-info" :style="{ width: infoW + 'px' }"><div class="fs-skeleton-line"></div><div class="fs-skeleton-line fs-skeleton-line--short"></div></div>
+              </template>
+
+              <template v-else>
+                <!-- コマの帯。クリックは選ぶだけ・ダブルクリックでそのコマの位置から再生 -->
+                <div
+                  class="fs-strip"
+                  :class="{ 'fs-strip--more-left': canSlide(row, -1), 'fs-strip--more-right': canSlide(row, 1) }"
+                  :style="{ width: stripW + 'px', height: frameH + 'px' }"
+                  @click="onStripClick(row)"
+                >
+                  <template v-if="row.frames.length > 0">
+                   <!-- 枠に入らないコマは横に送る（Shift + ホイール・横のホイール・両端の矢印） -->
+                   <div class="fs-strip__track" data-act="track" @scroll.passive="onStripScroll(row, $event)" @pointerdown="onTrackPointerDown(row, $event)" @wheel.passive="onTrackWheel()">
+                    <!-- 先頭のサムネイル（設定で外せる）。乗せるとサムネイルの位置から再生・ダブルクリックでその位置から開く -->
+                    <div
+                      v-if="row.thumbHead"
+                      class="fs-frame fs-frame--head"
+                      data-act="head-thumb"
+                      :style="{ width: frameW + 'px' }"
+                      :title="t('filmstrip.thumbLabel')"
+                      @mouseenter="onFrameEnter(row, -1)"
+                      @mouseleave="onFrameLeave()"
+                      @dblclick="onThumbDblClick(row)"
+                    >
+                      <img :src="thumbSrc(row.id)" alt="" loading="lazy" draggable="false" />
+                      <preview-clip v-if="isHovering(row, -1)" :media-id="row.id" :seconds="5" />
+                      <span class="fs-frame__badge" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 11l3.2-3.2 2.3 2.3 1.8-1.8 3.7 3.7" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                      </span>
+                      <span v-if="typeof row.thumbSec === 'number'" class="fs-frame__time">{{ formatClock(row.thumbSec) }}</span>
+                    </div>
+                    <div
+                      v-for="f in row.frames"
+                      :key="f.timeSec"
+                      class="fs-frame"
+                      data-act="frame"
+                      :style="{ width: frameW + 'px' }"
+                      @mouseenter="onFrameEnter(row, f.timeSec)"
+                      @mouseleave="onFrameLeave()"
+                      @dblclick="onFrameDblClick(row, f)"
+                    >
+                      <img :src="f.url" alt="" loading="lazy" draggable="false" />
+                      <preview-clip v-if="isHovering(row, f.timeSec)" :media-id="row.id" :start-sec="f.timeSec" :seconds="5" />
+                      <span class="fs-frame__time">{{ formatClock(f.timeSec) }}</span>
+                    </div>
+                   </div>
+                   <button v-if="canSlide(row, -1)" class="fs-strip__nav fs-strip__nav--prev" data-act="slide-prev" tabindex="-1" @click.stop="slideStrip(row, -1, $event)" @dblclick.stop>
+                     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                   </button>
+                   <button v-if="canSlide(row, 1)" class="fs-strip__nav fs-strip__nav--next" data-act="slide-next" tabindex="-1" @click.stop="slideStrip(row, 1, $event)" @dblclick.stop>
+                     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                   </button>
+                  </template>
+
+                  <!-- コマの無い動画: サムネイル 1 枚と「コマを作る」。勝手には作らない -->
+                  <template v-else>
+                    <div
+                      class="fs-frame fs-frame--thumb"
+                      data-act="thumb"
+                      :style="{ width: frameW + 'px' }"
+                      @mouseenter="onFrameEnter(row, -1)"
+                      @mouseleave="onFrameLeave()"
+                      @dblclick="onThumbDblClick(row)"
+                    >
+                      <img :src="thumbSrc(row.id)" alt="" loading="lazy" draggable="false" />
+                      <preview-clip v-if="isHovering(row, -1)" :media-id="row.id" :seconds="5" />
+                    </div>
+                    <div class="fs-strip__empty">
+                      <span v-if="row.absent" class="fs-strip__note">{{ row.absentLabel }}</span>
+                      <span v-else-if="row.gen === 'queued'" class="fs-strip__note fs-strip__note--busy" data-act="generating">
+                        <span class="fs-spinner" aria-hidden="true"></span>{{ t('filmstrip.generating') }}
+                      </span>
+                      <template v-else-if="row.infoLoaded">
+                        <span v-if="row.gen === 'failed'" class="fs-strip__note fs-strip__note--error">{{ t('filmstrip.generateFailed') }}</span>
+                        <button class="fs-btn fs-btn--ghost" data-act="generate" :title="t('filmstrip.generateHint')" @click.stop="onGenerateClick(row)">
+                          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="4" width="13" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 4v8M10.5 4v8" stroke="currentColor" stroke-width="1.3"/></svg>
+                          {{ row.gen === 'failed' ? t('filmstrip.retry') : t('filmstrip.generate') }}
+                        </button>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+
+                <!-- 名前と情報。クリックで詳細のモーダルを開く（星だけは評価の編集） -->
+                <div class="fs-info" data-act="info" :style="{ width: infoW + 'px' }" @click="onInfoClick(row)">
+                  <div class="fs-info__name" :title="row.item.filename">{{ row.item.filename }}</div>
+                  <div class="fs-info__meta">
+                    <span v-for="(s, i) in row.stats" :key="i" class="fs-info__stat">{{ s }}</span>
+                    <span v-if="row.absent" class="fs-info__badge">{{ row.absentLabel }}</span>
+                  </div>
+                  <!-- 更新日・追加日・最後に見た日を、それぞれ見出しつきで -->
+                  <div v-if="row.dates.length > 0" class="fs-info__dates" data-act="dates">
+                    <span v-for="d in row.dates" :key="d.key" class="fs-info__date" :title="d.title">
+                      <span class="fs-info__date-label">{{ d.label }}</span>{{ d.value }}
+                    </span>
+                  </div>
+                  <!-- フォルダのパス。長いときは頭を省いて、ファイルに近い側を残す -->
+                  <div v-if="row.folder" class="fs-info__path" data-act="path" :title="row.fullPath"><bdi>{{ row.folder }}</bdi></div>
+                  <!-- 評価の星とタグ。タグは星の右から並べ、空いている高さの分だけ下の行へ折り返す -->
+                  <div v-if="tagLines > 0 && (skinSettings.show_rating !== false || row.tags.shown.length > 0)" class="fs-info__foot" :style="{ maxHeight: (tagLines * 25 - 5) + 'px' }">
+                    <div v-if="skinSettings.show_rating !== false" class="fs-info__rating" @click.stop>
+                      <RatingStars :media-id="row.id" :rating="row.item.rating" @update:rating="onRowRating(row, $event)" />
+                    </div>
+                  <div v-if="row.tags.shown.length > 0" class="fs-info__tags">
+                    <span v-for="tag in row.tags.shown" :key="tag.tagId" class="fs-tag" :title="tag.path">
+                      <span class="fs-tag__dot" :style="tag.color ? { background: tag.color } : null"></span>{{ tag.name }}
+                    </span>
+                    <span v-if="row.tags.more > 0" class="fs-tag fs-tag--more" data-act="more-tags" :title="row.tags.hiddenNames">{{ t('filmstrip.moreTags', { count: row.tags.more }) }}</span>
+                  </div>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </media-provider>
+
+  <div v-if="notice" class="fs-notice" data-act="notice" role="status">{{ notice }}</div>
+
+  <!-- 詳細のモーダル。大きなプレビュー・すべてのコマ・情報と、評価・タグの編集 -->
+  <div v-if="modal.open" class="fs-modal" data-act="modal" @click.self="closeModal()" @wheel.stop>
+    <div class="fs-modal__panel" role="dialog" aria-modal="true">
+      <div class="fs-modal__head">
+        <span class="fs-modal__title">{{ modal.item ? modal.item.filename : '' }}</span>
+        <button class="fs-icon-btn" :title="t('filmstrip.modal.prev')" :aria-label="t('filmstrip.modal.prev')" data-act="modal-prev" @click="modalStep(-1)">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 10l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="fs-icon-btn" :title="t('filmstrip.modal.next')" :aria-label="t('filmstrip.modal.next')" data-act="modal-next" @click="modalStep(1)">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="fs-icon-btn" :title="t('filmstrip.modal.close')" :aria-label="t('filmstrip.modal.close')" data-act="modal-close" @click="closeModal()">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="fs-modal__body">
+        <div class="fs-modal__left">
+          <div class="fs-modal__stage" data-act="modal-stage" @dblclick="onModalPlay()">
+            <img v-if="modal.mediaId" :src="thumbSrc(modal.mediaId)" alt="" draggable="false" />
+            <preview-clip
+              v-if="modal.mediaId && modal.item && !absentLabel(modal.item)"
+              :media-id="modal.mediaId"
+              :start-sec="modal.startSec"
+              :seconds="8"
+            />
+            <button class="fs-modal__play" data-act="modal-play" :title="t('filmstrip.modal.open')" :aria-label="t('filmstrip.modal.open')" @click="onModalPlay()">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg>
+            </button>
+          </div>
+
+          <div v-if="modal.frames.length > 0" class="fs-modal__frames">
+            <div
+              v-for="f in modal.frames"
+              :key="f.timeSec"
+              class="fs-modal__frame"
+              :class="{ 'fs-modal__frame--active': modal.startSec === f.timeSec }"
+              data-act="modal-frame"
+              :title="t('filmstrip.frameAt', { time: formatClock(f.timeSec) })"
+              @click="onModalFrameClick(f)"
+              @dblclick="onModalFrameDblClick(f)"
+            >
+              <img :src="f.url" alt="" loading="lazy" draggable="false" />
+              <span class="fs-frame__time">{{ formatClock(f.timeSec) }}</span>
+            </div>
+          </div>
+          <div v-else-if="modal.item && !absentLabel(modal.item)" class="fs-modal__noframes">
+            <span v-if="modalGenState() === 'queued'" class="fs-strip__note fs-strip__note--busy"><span class="fs-spinner" aria-hidden="true"></span>{{ t('filmstrip.generating') }}</span>
+            <button v-else class="fs-btn fs-btn--ghost" data-act="modal-generate" :title="t('filmstrip.generateHint')" @click="onModalGenerate()">
+              {{ modalGenState() === 'failed' ? t('filmstrip.retry') : t('filmstrip.generate') }}
+            </button>
+          </div>
+        </div>
+
+        <div class="fs-modal__right">
+          <div class="fs-modal__label">{{ t('filmstrip.modal.rating') }}</div>
+          <RatingStars v-if="modal.mediaId && modal.item" :media-id="modal.mediaId" :rating="modal.item.rating" @update:rating="onModalRating($event)" />
+          <div class="fs-modal__label">{{ t('filmstrip.modal.tags') }}</div>
+          <TagBar v-if="modal.mediaId" :overrideMediaId="modal.mediaId" />
+
+          <div v-if="modal.loading" class="fs-modal__empty">{{ t('filmstrip.loading') }}</div>
+          <section v-for="sec in modalSections()" :key="sec.id" class="fs-modal__section">
+            <div class="fs-modal__label">{{ sec.title }}</div>
+            <dl class="fs-modal__list">
+              <template v-for="r in sec.rows" :key="r.label"><dt>{{ r.label }}</dt><dd v-if="r.action"><button type="button" class="fs-modal__link" data-act="modal-reveal" :title="t('filmstrip.modal.reveal')" @click="onModalRowAction(r)">{{ r.value }}</button></dd><dd v-else>{{ r.value }}</dd></template>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

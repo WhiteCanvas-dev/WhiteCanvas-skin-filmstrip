@@ -1,0 +1,223 @@
+/* ── 詳細のモーダル ── */
+.fs-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(6px);
+}
+.fs-modal__panel {
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--skin-border);
+  border-radius: 12px;
+  background: var(--skin-bg-surface);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+}
+.fs-modal__head {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  align-items: center;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--fs-line);
+}
+.fs-modal__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fs-modal__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 左: 大きなプレビューとすべてのコマ */
+.fs-modal__left {
+  display: flex;
+  flex: 1 1 62%;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  overflow-y: auto;
+  scrollbar-color: color-mix(in srgb, var(--skin-text-primary) 22%, transparent) transparent;
+}
+.fs-modal__stage {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+}
+.fs-modal__stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.fs-modal__play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--skin-accent);
+  color: #111;
+  cursor: pointer;
+  opacity: 0.92;
+  transition: transform 0.12s, opacity 0.12s;
+}
+.fs-modal__play svg {
+  width: 18px;
+  height: 18px;
+}
+.fs-modal__play:hover {
+  opacity: 1;
+  transform: scale(1.06);
+}
+.fs-modal__play:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fs-modal__frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 6px;
+}
+.fs-modal__frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--skin-bg-elevated);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  cursor: pointer;
+  transition: outline-color 0.12s;
+}
+.fs-modal__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fs-modal__frame .fs-frame__time {
+  opacity: 1;
+}
+.fs-modal__frame:hover {
+  outline-color: color-mix(in srgb, var(--skin-accent) 55%, transparent);
+}
+.fs-modal__frame--active,
+.fs-modal__frame--active:hover {
+  outline-color: var(--skin-accent);
+}
+.fs-modal__noframes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border: 1px dashed color-mix(in srgb, var(--skin-text-primary) 11%, transparent);
+  border-radius: 8px;
+}
+
+/* 右: 評価・タグ・情報 */
+.fs-modal__right {
+  flex: 0 0 340px;
+  min-width: 0;
+  padding: 20px;
+  overflow-y: auto;
+  border-left: 1px solid var(--fs-line);
+  scrollbar-color: color-mix(in srgb, var(--skin-text-primary) 22%, transparent) transparent;
+}
+.fs-modal__label {
+  margin: 18px 0 7px;
+  color: var(--fs-dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.fs-modal__right > .fs-modal__label:first-child {
+  margin-top: 0;
+}
+.fs-modal__section .fs-modal__label {
+  padding-top: 16px;
+  border-top: 1px solid var(--fs-line);
+}
+.fs-modal__list {
+  display: grid;
+  /* 節が違っても見出しの列をそろえる */
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 5px 14px;
+  margin: 0;
+  font-size: 12px;
+}
+.fs-modal__list dt {
+  color: var(--skin-text-secondary);
+}
+.fs-modal__list dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+/* 押すと場所を開くパス。文字は選べるまま（押すのは文字の上） */
+.fs-modal__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  user-select: text;
+}
+.fs-modal__link:hover,
+.fs-modal__link:focus-visible {
+  color: var(--skin-accent);
+  text-decoration: underline;
+}
+.fs-modal__empty {
+  margin-top: 18px;
+  color: var(--skin-text-secondary);
+  font-size: 12px;
+}
+
+/* 幅が狭いときは縦に積む */
+@media (max-width: 860px) {
+  .fs-modal__body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .fs-modal__left,
+  .fs-modal__right {
+    flex: none;
+    overflow: visible;
+  }
+  .fs-modal__right {
+    border-top: 1px solid var(--fs-line);
+    border-left: none;
+  }
+}
