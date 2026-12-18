@@ -1,7 +1,7 @@
 {
   "id": "skin-filmstrip",
   "name": "Filmstrip",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "minAppVersion": "0.1.4",
   "description": "動画を 1 行ずつ、コマの帯と情報で並べる一覧のスキン。開かずに中身を流し見して選べます。",
   "descriptionKey": "filmstrip.manifest.description",

@@ -4,6 +4,8 @@
 
 A list skin for videos. Each row shows a video as a strip of frames next to its details, so you can skim what is inside without opening it.
 
+![Videos listed one per row, each with a strip of frames and its details](docs/screenshot.webp)
+
 ## What it does
 
 - Lists your videos one per row: the thumbnail and the contact sheet frames on the left, the name and details on the right
@@ -59,6 +61,10 @@ Change these under Settings → Skin → Filmstrip.
 | Show tags | Shows as many tags as fit, then "+N". Hover over "+N" to see the rest | On |
 
 When you turn some details off, the tags use the space that frees up and wrap onto more lines.
+
+With the file name position set to Below, the name runs across the full row width under the strip:
+
+![Rows with the file name below the frame strip](docs/name-below.webp)
 
 If the file name is above or below the strip and you turn off rating, duration and size, resolution, dates, folder path, and tags, the info column is removed and the frame strip takes the full width.
 
