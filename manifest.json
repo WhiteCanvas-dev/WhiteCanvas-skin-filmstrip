@@ -1,7 +1,7 @@
 {
   "id": "skin-filmstrip",
   "name": "Filmstrip",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "0.1.4",
   "description": "動画を 1 行ずつ、コマの帯と情報で並べる一覧のスキン。開かずに中身を流し見して選べます。",
   "descriptionKey": "filmstrip.manifest.description",
@@ -77,6 +77,54 @@
       "min": 96,
       "max": 300,
       "step": 4
+    },
+    "name_position": {
+      "type": "select",
+      "display": "segment",
+      "label": "ファイル名の位置",
+      "labelKey": "filmstrip.settings.namePosition.label",
+      "description": "右 = 右の欄の先頭 / 上・下 = コマの帯の上か下に、行の幅いっぱいで 1 行（収まらない分は「…」）。上・下では、名前 1 行ぶん、どの行も高くなります",
+      "descriptionKey": "filmstrip.settings.namePosition.description",
+      "default": "right",
+      "options": [
+        {
+          "label": "右",
+          "labelKey": "filmstrip.settings.namePosition.right",
+          "value": "right"
+        },
+        {
+          "label": "上",
+          "labelKey": "filmstrip.settings.namePosition.top",
+          "value": "top"
+        },
+        {
+          "label": "下",
+          "labelKey": "filmstrip.settings.namePosition.bottom",
+          "value": "bottom"
+        }
+      ]
+    },
+    "name_font_size": {
+      "type": "number",
+      "label": "ファイル名の文字の大きさ",
+      "labelKey": "filmstrip.settings.nameFontSize.label",
+      "description": "11〜24 px（既定は 13.5）",
+      "descriptionKey": "filmstrip.settings.nameFontSize.description",
+      "default": 13.5,
+      "min": 11,
+      "max": 24,
+      "step": 0.5
+    },
+    "info_font_size": {
+      "type": "number",
+      "label": "詳細の文字の大きさ",
+      "labelKey": "filmstrip.settings.infoFontSize.label",
+      "description": "右の欄の長さ・解像度・日付・パス・タグの文字の大きさ（px）。ファイル名とは別に決めます。大きくすると、欄に入るタグや日付が減ります",
+      "descriptionKey": "filmstrip.settings.infoFontSize.description",
+      "default": 12,
+      "min": 10,
+      "max": 18,
+      "step": 0.5
     },
     "show_thumb_in_strip": {
       "type": "toggle",

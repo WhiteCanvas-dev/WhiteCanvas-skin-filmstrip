@@ -42,7 +42,52 @@ const rowSize = computed(function () {
   return frameH.value < COMPACT_FRAME_H ? 's' : frameH.value >= TALL_FRAME_H ? 'l' : 'm'
 })
 const frameW = computed(function () { return Math.round(frameH.value * 16 / 9) })
-const rowH = rowHeight
+
+// ファイル名の位置（right = 情報の欄の中 / top・bottom = 帯の上か下に、行の幅いっぱい）・文字の大きさ・行数
+const NAME_FONT_MIN = 11
+const NAME_FONT_MAX = 24
+const NAME_FONT_DEFAULT = 13.5
+const NAME_LINE_RATIO = 1.35 // 01-list.css の名前の line-height と同じ
+const NAME_BAR_GAP = 8       // 名前の帯とコマの間（.fs-row の gap と同じ）
+const namePos = computed(function () {
+  const v = skinSettings.name_position
+  return v === 'top' || v === 'bottom' ? v : 'right'
+})
+const nameFont = computed(function () {
+  const n = Number(skinSettings.name_font_size)
+  if (!Number.isFinite(n) || n <= 0) return NAME_FONT_DEFAULT
+  return Math.min(NAME_FONT_MAX, Math.max(NAME_FONT_MIN, n))
+})
+// 名前の帯の高さ（上 / 下のとき）。行の高さは全部の行で同じにするので、短い名前の行でも設定の行数ぶんを取る
+// 右の欄（長さ・解像度・日付・パス・タグ）の文字の大きさ。名前とは別に決める。CSS は em で従い、タグの大きさはここで出す
+const INFO_FONT_MIN = 10
+const INFO_FONT_MAX = 18
+const INFO_FONT_DEFAULT = 12
+const infoFont = computed(function () {
+  const n = Number(skinSettings.info_font_size)
+  if (!Number.isFinite(n) || n <= 0) return INFO_FONT_DEFAULT
+  return Math.max(INFO_FONT_MIN, Math.min(INFO_FONT_MAX, n))
+})
+const infoScale = computed(function () { return infoFont.value / INFO_FONT_DEFAULT })
+const nameBarH = computed(function () {
+  return namePos.value === 'right' ? 0 : Math.ceil(nameFont.value * NAME_LINE_RATIO)
+})
+// 名前を帯の上か下に出していて、右の欄に出すものが 1 つも無ければ、欄を畳んで帯を幅いっぱいにする
+const infoHidden = computed(function () {
+  return namePos.value !== 'right'
+    && skinSettings.show_stats === false && skinSettings.show_resolution === false
+    && skinSettings.show_dates === false && skinSettings.show_path === false
+    && skinSettings.show_rating === false && skinSettings.show_tags === false
+})
+// スキンの根に渡す CSS 変数（名前の文字の大きさ・行数・帯の高さ）
+const rootStyle = computed(function () {
+  return {
+    '--fs-name-size': nameFont.value + 'px', '--fs-name-bar-h': nameBarH.value + 'px',
+    '--fs-info-size': infoFont.value + 'px', '--fs-tag-h': tagLineH.value + 'px', '--fs-tag-max-w': tagMaxW.value + 'px',
+  }
+})
+// 行の高さ = 設定の「行の高さ」（コマと上下の余白）+ 名前の帯
+const rowH = computed(function () { return rowHeight.value + (nameBarH.value > 0 ? nameBarH.value + NAME_BAR_GAP : 0) })
 const totalH = computed(function () { return provTotal.value * rowH.value })
 
 // 情報の欄の幅（一覧の幅の 2 割ほど。帯を広く取る。名前は 2 行まで折り返す）
@@ -50,7 +95,7 @@ const infoW = computed(function () { return Math.round(Math.max(200, Math.min(32
 // 帯の枠は、情報の欄を除いた残りの幅いっぱい（コマ 1 枚分は必ず取る）。コマの数に上限は置かない
 // （利用者が選ぶモードで最大 12 まで選べる）。枠に入らないコマは横に送って見る（02-frames.js）
 const stripW = computed(function () {
-  return Math.max(frameW.value, listW.value - ROW_PAD_X * 2 - STRIP_GAP - infoW.value)
+  return Math.max(frameW.value, listW.value - ROW_PAD_X * 2 - (infoHidden.value ? 0 : STRIP_GAP + infoW.value))
 })
 // コマを全部並べた幅が枠より広いか
 function framesOverflow(n) {
@@ -133,10 +178,14 @@ function folderOf(fullPath) {
 // 行に出すタグは、欄の幅に入るだけ並べて、入らない分は「+N」にまとめる（乗せると残りの名前）。全部はモーダルで見る。
 // 子のタグで自動で付いた親は、子があれば出さない（同じ枝を 2 つ並べない）。
 // 幅は描く前に文字の幅から出す（描いてから測ると、行ごとに描き直しが要る）。値は 01-list.css の .fs-tag と同じ
-const TAG_FONT_PX = 11
+const TAG_LINE_H = 20     // .fs-tag の高さ（既定の大きさのとき）
+const TAG_FONT_PX = 11      // 詳細の文字の大きさが既定（12px）のとき。大きさを変えると同じ比で変わる
 const TAG_PAD_X = 16      // 左右の余白の合計
 const TAG_DOT = 11        // 色の点と、その右の隙間
-const TAG_MAX_W = 140     // 1 つの最大の幅（長い名前は省略）
+const TAG_MAX_W = 140     // 1 つの最大の幅（長い名前は省略）。既定の大きさのとき
+const tagFontPx = computed(function () { return TAG_FONT_PX * infoScale.value })
+const tagMaxW = computed(function () { return Math.round(TAG_MAX_W * infoScale.value) })
+const tagLineH = computed(function () { return Math.round(TAG_LINE_H * infoScale.value) })
 const TAG_GAP = 5         // タグどうしの隙間
 const FOOT_GAP = 10       // 評価の星とタグの間
 // 評価の星の幅。描いたあとに測って直す（部品の大きさは本体が決めるので）
@@ -146,22 +195,26 @@ const tagLines = ref(1)
 // 文字の幅の見積もりと実際の幅のずれの分（見積もりが小さいと、ブラウザが先に折り返して最後の行が欠ける）
 const TAG_SLACK = 2
 let _measureCtx = null
+let _measureFontPx = 0
 const _textWidths = new Map()
 function textWidth(text) {
+  if (!_measureCtx) _measureCtx = document.createElement('canvas').getContext('2d')
+  if (_measureFontPx !== tagFontPx.value) {
+    // 文字の大きさが変わったら、覚えた幅は使えない
+    const family = _rootEl ? getComputedStyle(_rootEl).fontFamily : 'Segoe UI, sans-serif'
+    _measureFontPx = tagFontPx.value
+    _measureCtx.font = _measureFontPx + 'px ' + family
+    _textWidths.clear()
+  }
   const cached = _textWidths.get(text)
   if (cached !== undefined) return cached
-  if (!_measureCtx) {
-    _measureCtx = document.createElement('canvas').getContext('2d')
-    const family = _rootEl ? getComputedStyle(_rootEl).fontFamily : 'Segoe UI, sans-serif'
-    _measureCtx.font = TAG_FONT_PX + 'px ' + family
-  }
   const w = _measureCtx.measureText(text).width
   if (_textWidths.size > 5000) _textWidths.clear()
   _textWidths.set(text, w)
   return w
 }
 function tagChipWidth(tag) {
-  return Math.min(TAG_MAX_W, Math.ceil(TAG_PAD_X + TAG_DOT + textWidth(tag.name)))
+  return Math.min(tagMaxW.value, Math.ceil(TAG_PAD_X + TAG_DOT + textWidth(tag.name)))
 }
 function moreChipWidth(n) {
   return Math.ceil(TAG_PAD_X + textWidth(tr('moreTags', { count: n })))
@@ -212,7 +265,6 @@ function measureRating() {
   }
   measureTagLines()
 }
-const TAG_LINE_H = 20     // .fs-tag の高さ
 const TAG_ROW_GAP = 5     // 折り返した行の間
 function measureTagLines() {
   // 行の情報（パスなど）を読み終えた行で測る。読む前の行はパスが無く、空きを多く見積もるため
@@ -237,12 +289,12 @@ function measureTagLines() {
     count++
   }
   const free = frameH.value - fixed - gap * count
-  const lines = Math.max(0, Math.floor((free + TAG_ROW_GAP) / (TAG_LINE_H + TAG_ROW_GAP)))
+  const lines = Math.max(0, Math.floor((free + TAG_ROW_GAP) / (tagLineH.value + TAG_ROW_GAP)))
   if (lines !== tagLines.value) tagLines.value = lines
 }
 // 出すものを変えたら、描いたあとに測り直す
 watch(function () {
-  return [rowSize.value, skinSettings.show_dates, skinSettings.show_path, skinSettings.show_stats, skinSettings.show_resolution, skinSettings.show_rating]
+  return [rowSize.value, skinSettings.show_dates, skinSettings.show_path, skinSettings.show_stats, skinSettings.show_resolution, skinSettings.show_rating, namePos.value, nameFont.value, infoFont.value]
 }, function () {
   requestAnimationFrame(function () { requestAnimationFrame(measureRating) })
 })

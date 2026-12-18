@@ -20,12 +20,45 @@
   right: 0;
   left: 0;
   display: flex;
-  gap: 20px;
-  align-items: center;
+  flex-direction: column;
+  /* 名前の帯（上 / 下に出す設定のとき）とコマの間。01-list.js の NAME_BAR_GAP と同じ */
+  gap: 8px;
+  justify-content: center;
   box-sizing: border-box;
   padding: 12px 20px;
   border-bottom: 1px solid var(--fs-line);
   contain: layout style;
+}
+/* コマの帯と情報の欄を横に並べる */
+.fs-row__main {
+  display: flex;
+  flex-shrink: 0;
+  gap: 20px;
+  align-items: center;
+  min-width: 0;
+}
+/* 帯の上か下に、行の幅いっぱいで出す名前。高さは全部の行で同じ（設定の行数ぶん。01-list.js の nameBarH） */
+/* 名前は 1 行。収まらない分は「…」で切る（全部は title で出る） */
+.fs-name-bar {
+  flex-shrink: 0;
+  height: var(--fs-name-bar-h);
+  color: var(--skin-text-primary);
+  font-size: var(--fs-name-size, 13.5px);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.fs-name-bar__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fs-name-bar:hover {
+  color: var(--skin-accent);
+}
+.fs-row--absent .fs-name-bar {
+  color: var(--skin-text-secondary);
 }
 .fs-row:hover {
   background: var(--fs-hover);
@@ -34,7 +67,8 @@
 .fs-row--selected:hover {
   background: var(--fs-selected);
 }
-/* 選んだ行の左端の線 */
+/* 乗せた行・選んだ行の左端の線（行の全体。上下に出した名前の帯も含む） */
+.fs-row:hover::before,
 .fs-row--selected::before {
   position: absolute;
   top: 0;
@@ -250,13 +284,15 @@
   align-self: stretch;
   min-width: 0;
   overflow: hidden;
+  /* 欄の文字の大きさ（設定）。中の文字は em でこれに従う。名前だけは別の設定 */
+  font-size: var(--fs-info-size, 12px);
   cursor: pointer;
 }
 .fs-info__name {
   display: -webkit-box;
   overflow: hidden;
   color: var(--skin-text-primary);
-  font-size: 13.5px;
+  font-size: var(--fs-name-size, 13.5px);
   font-weight: 600;
   letter-spacing: 0.005em;
   line-height: 1.35;
@@ -278,7 +314,7 @@
   align-items: center;
   overflow: hidden;
   color: var(--skin-text-secondary);
-  font-size: 12px;
+  font-size: 1em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -293,7 +329,7 @@
   gap: 12px;
   overflow: hidden;
   color: var(--skin-text-secondary);
-  font-size: 11.5px;
+  font-size: 0.958em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -308,7 +344,7 @@
 .fs-info__path {
   overflow: hidden;
   color: var(--fs-dim);
-  font-size: 11.5px;
+  font-size: 0.958em;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -346,14 +382,14 @@
   flex-shrink: 0;
   gap: 5px;
   align-items: center;
-  max-width: 140px;
-  height: 20px;
+  max-width: var(--fs-tag-max-w, 140px);
+  height: var(--fs-tag-h, 20px);
   padding: 0 8px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--skin-text-primary) 7%, transparent);
   color: var(--skin-text-secondary);
-  font-size: 11px;
+  font-size: 0.917em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

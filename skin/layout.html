@@ -1,4 +1,4 @@
-<div class="fs-root" :class="'fs-root--' + rowSize" tabindex="-1" @keydown="onKey($event)" @vue:mounted="mountRoot($event.el)">
+<div class="fs-root" :class="'fs-root--' + rowSize" :style="rootStyle" tabindex="-1" @keydown="onKey($event)" @vue:mounted="mountRoot($event.el)">
 
   <tool-bar class="fs-bar">
     <template v-slot:start>
@@ -48,10 +48,15 @@
               :data-media-id="row.id"
               @contextmenu.prevent="onRowContextMenu(row, $event)"
             >
+              <!-- ファイル名を帯の上に出す設定のとき。読み込む前の行でも高さは取る（コマの位置がずれないように） -->
+              <div v-if="namePos === 'top'" class="fs-name-bar" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
+                <div v-if="row.item" class="fs-name-bar__text">{{ row.item.filename }}<span v-if="infoHidden && row.absent" class="fs-info__badge">{{ row.absentLabel }}</span></div>
+              </div>
+              <div class="fs-row__main">
               <!-- まだ読み込んでいない行（飛んだ直後）は形だけ -->
               <template v-if="!row.item">
                 <div class="fs-strip fs-strip--skeleton" :style="{ width: stripW + 'px', height: frameH + 'px' }"></div>
-                <div class="fs-info" :style="{ width: infoW + 'px' }"><div class="fs-skeleton-line"></div><div class="fs-skeleton-line fs-skeleton-line--short"></div></div>
+                <div v-if="!infoHidden" class="fs-info" :style="{ width: infoW + 'px' }"><div class="fs-skeleton-line"></div><div class="fs-skeleton-line fs-skeleton-line--short"></div></div>
               </template>
 
               <template v-else>
@@ -136,8 +141,8 @@
                 </div>
 
                 <!-- 名前と情報。クリックで詳細のモーダルを開く（星だけは評価の編集） -->
-                <div class="fs-info" data-act="info" :style="{ width: infoW + 'px' }" @click="onInfoClick(row)">
-                  <div class="fs-info__name" :title="row.item.filename">{{ row.item.filename }}</div>
+                <div v-if="!infoHidden" class="fs-info" data-act="info" :style="{ width: infoW + 'px' }" @click="onInfoClick(row)">
+                  <div v-if="namePos === 'right'" class="fs-info__name" :title="row.item.filename">{{ row.item.filename }}</div>
                   <div class="fs-info__meta">
                     <span v-for="(s, i) in row.stats" :key="i" class="fs-info__stat">{{ s }}</span>
                     <span v-if="row.absent" class="fs-info__badge">{{ row.absentLabel }}</span>
@@ -164,6 +169,11 @@
                   </div>
                 </div>
               </template>
+              </div>
+              <!-- ファイル名を帯の下に出す設定のとき。読み込む前の行でも高さは取る（コマの位置がずれないように） -->
+              <div v-if="namePos === 'bottom'" class="fs-name-bar" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
+                <div v-if="row.item" class="fs-name-bar__text">{{ row.item.filename }}<span v-if="infoHidden && row.absent" class="fs-info__badge">{{ row.absentLabel }}</span></div>
+              </div>
             </div>
           </div>
         </div>

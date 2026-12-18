@@ -44,6 +44,9 @@ Change these under Settings → Skin → Filmstrip.
 |---|---|---|
 | Color theme | Graphite / Midnight / Paper | Graphite |
 | Row height | 96–300 px. Taller rows show bigger frames and leave more room for tags | 132 |
+| File name position | Right = inside the info column / Above, Below = one line across the full row width, above or below the frame strip (a name that does not fit is cut with "…"; hover to see the full name). Every row grows by one line | Right |
+| File name font size | 11–24 px | 13.5 |
+| Details font size | Size of the text in the details column: length, resolution, dates, path and tags (10 to 18px). Set separately from the file name. A larger size leaves room for fewer tags and dates | 12px |
 | Show the thumbnail at the start of the strip | Puts the list thumbnail first in the strip | On |
 | Hide the frame at the thumbnail position | Leaves out a frame within 1 second of the thumbnail, so the same picture does not appear twice | On |
 | Play when hovering a frame | Plays 5 seconds, muted and looping, from the frame under the pointer | On |
@@ -56,10 +59,12 @@ Change these under Settings → Skin → Filmstrip.
 
 When you turn some details off, the tags use the space that frees up and wrap onto more lines.
 
+If the file name is above or below the strip and you turn off rating, duration and size, resolution, dates, folder path, and tags, the info column is removed and the frame strip takes the full width.
+
 ## Good to know
 
 - Only the rows on screen (and one screen above and below) are loaded, so large libraries stay fast. With 160,000 items the first rows appear in about 0.1 seconds.
-- **With very large libraries, the end of the list may become unreachable.** The list is as tall as "number of videos × row height", and the browser cannot draw an element taller than about 33.5 million pixels. That is roughly 350,000 videos at the smallest row height, 250,000 at the default, and 110,000 at the largest.
+- **With very large libraries, the end of the list may become unreachable.** The list is as tall as "number of videos × row height", and the browser cannot draw an element taller than about 33.5 million pixels. That is roughly 350,000 videos at the smallest row height, 250,000 at the default, and 110,000 at the largest (fewer when the file name is above or below the strip, because each row is taller by the height of the name).
 - Only videos are listed. Web bookmarks are not included.
 - Missing files are shown with a badge that says why. Turn off "Show absent files in grid view" in the settings to leave them out.
 
