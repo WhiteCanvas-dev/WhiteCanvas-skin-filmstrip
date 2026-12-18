@@ -44,7 +44,8 @@ Change these under Settings → Skin → Filmstrip.
 |---|---|---|
 | Color theme | Graphite / Midnight / Paper | Graphite |
 | Row height | 96–300 px. Taller rows show bigger frames and leave more room for tags | 132 |
-| File name position | Right = inside the info column / Above, Below = one line across the full row width, above or below the frame strip (a name that does not fit is cut with "…"; hover to see the full name). Every row grows by one line | Right |
+| File name position | Right = inside the info column / Above, Below = across the full row width, above or below the frame strip (hover to see the full name). Every row grows by the height of the name | Right |
+| Long file names | With the position Above or Below, what to do with a name wider than the row. Cut = one line with "…" / Wrap to 2 lines = up to two lines (the rest is cut with "…"). With Wrap every row grows by two lines | Cut |
 | File name font size | 11–24 px | 13.5 |
 | Details font size | Size of the text in the details column: length, resolution, dates, path and tags (10 to 18px). Set separately from the file name. A larger size leaves room for fewer tags and dates | 12px |
 | Show the thumbnail at the start of the strip | Puts the list thumbnail first in the strip | On |

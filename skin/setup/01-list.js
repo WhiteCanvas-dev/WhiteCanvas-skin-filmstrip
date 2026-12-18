@@ -69,8 +69,11 @@ const infoFont = computed(function () {
   return Math.max(INFO_FONT_MIN, Math.min(INFO_FONT_MAX, n))
 })
 const infoScale = computed(function () { return infoFont.value / INFO_FONT_DEFAULT })
+// 上 / 下で、幅に収まらない名前の出し方。省略（1 行）か、2 行まで折り返すか。行の高さは全行で同じなので、折り返すなら全行に 2 行ぶんを取る
+const nameWrap = computed(function () { return skinSettings.name_overflow === 'wrap' })
+const nameLines = computed(function () { return nameWrap.value ? 2 : 1 })
 const nameBarH = computed(function () {
-  return namePos.value === 'right' ? 0 : Math.ceil(nameFont.value * NAME_LINE_RATIO)
+  return namePos.value === 'right' ? 0 : Math.ceil(nameFont.value * NAME_LINE_RATIO * nameLines.value)
 })
 // 名前を帯の上か下に出していて、右の欄に出すものが 1 つも無ければ、欄を畳んで帯を幅いっぱいにする
 const infoHidden = computed(function () {
@@ -294,7 +297,7 @@ function measureTagLines() {
 }
 // 出すものを変えたら、描いたあとに測り直す
 watch(function () {
-  return [rowSize.value, skinSettings.show_dates, skinSettings.show_path, skinSettings.show_stats, skinSettings.show_resolution, skinSettings.show_rating, namePos.value, nameFont.value, infoFont.value]
+  return [rowSize.value, skinSettings.show_dates, skinSettings.show_path, skinSettings.show_stats, skinSettings.show_resolution, skinSettings.show_rating, namePos.value, nameWrap.value, nameFont.value, infoFont.value]
 }, function () {
   requestAnimationFrame(function () { requestAnimationFrame(measureRating) })
 })

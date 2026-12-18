@@ -49,7 +49,7 @@
               @contextmenu.prevent="onRowContextMenu(row, $event)"
             >
               <!-- ファイル名を帯の上に出す設定のとき。読み込む前の行でも高さは取る（コマの位置がずれないように） -->
-              <div v-if="namePos === 'top'" class="fs-name-bar" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
+              <div v-if="namePos === 'top'" class="fs-name-bar fs-name-bar--top" :class="{ 'fs-name-bar--wrap': nameWrap }" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
                 <div v-if="row.item" class="fs-name-bar__text">{{ row.item.filename }}<span v-if="infoHidden && row.absent" class="fs-info__badge">{{ row.absentLabel }}</span></div>
               </div>
               <div class="fs-row__main">
@@ -171,7 +171,7 @@
               </template>
               </div>
               <!-- ファイル名を帯の下に出す設定のとき。読み込む前の行でも高さは取る（コマの位置がずれないように） -->
-              <div v-if="namePos === 'bottom'" class="fs-name-bar" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
+              <div v-if="namePos === 'bottom'" class="fs-name-bar" :class="{ 'fs-name-bar--wrap': nameWrap }" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
                 <div v-if="row.item" class="fs-name-bar__text">{{ row.item.filename }}<span v-if="infoHidden && row.absent" class="fs-info__badge">{{ row.absentLabel }}</span></div>
               </div>
             </div>

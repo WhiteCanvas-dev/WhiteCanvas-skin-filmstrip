@@ -6,7 +6,7 @@ return {
   // <media-provider> とのつなぎ・一覧
   bindProvider, mountRoot, mountScroll, onScroll, provTotal,
   rows, totalH, rowH, rowSize, frameH, frameW, infoW, stripW, selected, tagLines,
-  namePos, infoHidden, rootStyle,
+  namePos, nameWrap, infoHidden, rootStyle,
   // 操作
   onKey, onStripClick, onInfoClick, onFrameDblClick, onThumbDblClick, onRowContextMenu, onRowRating,
   // コマの生成と、乗せたときの再生

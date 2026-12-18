@@ -38,9 +38,13 @@
   min-width: 0;
 }
 /* 帯の上か下に、行の幅いっぱいで出す名前。高さは全部の行で同じ（設定の行数ぶん。01-list.js の nameBarH） */
-/* 名前は 1 行。収まらない分は「…」で切る（全部は title で出る） */
+/* 名前は 1 行で「…」（既定）か、2 行まで折り返す（設定）。全部は title で出る。
+   帯の高さは全行で同じなので、折り返す設定で 1 行に収まる名前は、コマの側に寄せる（下なら上端・上なら下端） */
 .fs-name-bar {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
+  justify-content: flex-start;
   height: var(--fs-name-bar-h);
   color: var(--skin-text-primary);
   font-size: var(--fs-name-size, 13.5px);
@@ -49,10 +53,21 @@
   line-height: 1.35;
   cursor: pointer;
 }
+.fs-name-bar--top {
+  justify-content: flex-end;
+}
 .fs-name-bar__text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* ファイル名は空白が少ないので、どこでも折って 1 行目を幅いっぱいに使う */
+.fs-name-bar--wrap .fs-name-bar__text {
+  display: -webkit-box;
+  white-space: normal;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .fs-name-bar:hover {
   color: var(--skin-accent);
@@ -75,8 +90,14 @@
   bottom: 0;
   left: 0;
   width: 2px;
-  background: var(--skin-accent);
+  background: color-mix(in srgb, var(--skin-accent) 70%, transparent);
   content: '';
+}
+/* 選んだ行は太く・濃く（乗せただけの行と見分ける） */
+.fs-row--selected::before,
+.fs-row--selected:hover::before {
+  width: 4px;
+  background: var(--skin-accent);
 }
 
 /* ── コマの帯（コマどうしの隙間は 01-list.js の FRAME_GAP と同じ） ── */

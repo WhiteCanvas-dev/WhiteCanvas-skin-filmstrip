@@ -1,7 +1,7 @@
 {
   "id": "skin-filmstrip",
   "name": "Filmstrip",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAppVersion": "0.1.4",
   "description": "動画を 1 行ずつ、コマの帯と情報で並べる一覧のスキン。開かずに中身を流し見して選べます。",
   "descriptionKey": "filmstrip.manifest.description",
@@ -83,7 +83,7 @@
       "display": "segment",
       "label": "ファイル名の位置",
       "labelKey": "filmstrip.settings.namePosition.label",
-      "description": "右 = 右の欄の先頭 / 上・下 = コマの帯の上か下に、行の幅いっぱいで 1 行（収まらない分は「…」）。上・下では、名前 1 行ぶん、どの行も高くなります",
+      "description": "右 = 右の欄の先頭 / 上・下 = コマの帯の上か下に、行の幅いっぱいで出します。上・下では、名前のぶん、どの行も高くなります",
       "descriptionKey": "filmstrip.settings.namePosition.description",
       "default": "right",
       "options": [
@@ -101,6 +101,27 @@
           "label": "下",
           "labelKey": "filmstrip.settings.namePosition.bottom",
           "value": "bottom"
+        }
+      ]
+    },
+    "name_overflow": {
+      "type": "select",
+      "display": "segment",
+      "label": "長いファイル名",
+      "labelKey": "filmstrip.settings.nameOverflow.label",
+      "description": "位置が上 / 下のとき、行の幅に収まらない名前をどう出すか。省略 = 1 行で「…」/ 折り返す = 2 行まで（それでも収まらない分は「…」）。折り返すでは、名前 2 行ぶん、どの行も高くなります",
+      "descriptionKey": "filmstrip.settings.nameOverflow.description",
+      "default": "ellipsis",
+      "options": [
+        {
+          "label": "省略",
+          "labelKey": "filmstrip.settings.nameOverflow.ellipsis",
+          "value": "ellipsis"
+        },
+        {
+          "label": "2 行に折り返す",
+          "labelKey": "filmstrip.settings.nameOverflow.wrap",
+          "value": "wrap"
         }
       ]
     },
