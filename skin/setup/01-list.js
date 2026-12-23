@@ -79,6 +79,7 @@ const nameBarH = computed(function () {
 const infoHidden = computed(function () {
   return namePos.value !== 'right'
     && skinSettings.show_stats === false && skinSettings.show_resolution === false
+    && skinSettings.show_view_count === false
     && skinSettings.show_dates === false && skinSettings.show_path === false
     && skinSettings.show_rating === false && skinSettings.show_tags === false
 })
@@ -297,7 +298,7 @@ function measureTagLines() {
 }
 // 出すものを変えたら、描いたあとに測り直す
 watch(function () {
-  return [rowSize.value, skinSettings.show_dates, skinSettings.show_path, skinSettings.show_stats, skinSettings.show_resolution, skinSettings.show_rating, namePos.value, nameWrap.value, nameFont.value, infoFont.value]
+  return [rowSize.value, skinSettings.show_dates, skinSettings.show_path, skinSettings.show_stats, skinSettings.show_resolution, skinSettings.show_view_count, skinSettings.show_rating, namePos.value, nameWrap.value, nameFont.value, infoFont.value]
 }, function () {
   requestAnimationFrame(function () { requestAnimationFrame(measureRating) })
 })
@@ -332,6 +333,7 @@ function buildRow(index) {
     skinSettings.show_stats !== false ? formatDuration(item.duration_ms) : '',
     skinSettings.show_stats !== false && details ? formatBytes(details.fileSize) : '',
     skinSettings.show_resolution !== false ? resolutionLabel(item) : '',
+    skinSettings.show_view_count !== false ? tr('stat.viewCount', { count: item.view_count > 0 ? item.view_count : 0 }) : '',
   ].filter(Boolean)
   row.dates = skinSettings.show_dates !== false ? rowDates(item, details) : []
   row.fullPath = details ? details.fullPath || '' : ''

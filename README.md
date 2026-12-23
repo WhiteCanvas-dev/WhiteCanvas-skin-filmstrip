@@ -11,7 +11,7 @@ A list skin for videos. Each row shows a video as a strip of frames next to its 
 - Lists your videos one per row: the thumbnail and the contact sheet frames on the left, the name and details on the right
 - Hover over a frame to play 5 seconds from that point, muted and looping
 - Drag the strip sideways (with inertia) or use the arrows at its edges when there are more frames than fit
-- Shows the duration, size, resolution, the modified / added / last viewed dates, the folder, the rating, and tags on each row
+- Shows the duration, size, resolution, view count, the modified / added / last viewed dates, the folder, the rating, and tags on each row
 - Opens a details window with every frame, the full file information, and the information other extensions add
 - Uses the same search bar, sort, and filter as the default view
 
@@ -49,13 +49,14 @@ Change these under Settings → Skin → Filmstrip.
 | File name position | Right = inside the info column / Above, Below = across the full row width, above or below the frame strip (hover to see the full name). Every row grows by the height of the name | Right |
 | Long file names | With the position Above or Below, what to do with a name wider than the row. Cut = one line with "…" / Wrap to 2 lines = up to two lines (the rest is cut with "…"). With Wrap every row grows by two lines | Cut |
 | File name font size | 11–24 px | 13.5 |
-| Details font size | Size of the text in the details column: length, resolution, dates, path and tags (10 to 18px). Set separately from the file name. A larger size leaves room for fewer tags and dates | 12px |
+| Details font size | Size of the text in the details column: length, resolution, view count, dates, path and tags (10 to 18px). Set separately from the file name. A larger size leaves room for fewer tags and dates | 12px |
 | Show the thumbnail at the start of the strip | Puts the list thumbnail first in the strip | On |
 | Hide the frame at the thumbnail position | Leaves out a frame within 1 second of the thumbnail, so the same picture does not appear twice | On |
 | Play when hovering a frame | Plays 5 seconds, muted and looping, from the frame under the pointer | On |
 | Show rating | Shows the stars | On |
 | Show duration and size | | On |
 | Show resolution | Shows the shorter side, such as 1080p | On |
+| Show view count | Shows the count next to the duration and resolution, such as "Views: 3". It goes up when you open the video in the viewer | On |
 | Show dates | Shows the modified, added, and last viewed dates | On |
 | Show folder path | Shows the folder. Long paths are shortened from the start | On |
 | Show tags | Shows as many tags as fit, then "+N". Hover over "+N" to see the rest | On |
@@ -66,7 +67,7 @@ With the file name position set to Below, the name runs across the full row widt
 
 ![Rows with the file name below the frame strip](docs/name-below.webp)
 
-If the file name is above or below the strip and you turn off rating, duration and size, resolution, dates, folder path, and tags, the info column is removed and the frame strip takes the full width.
+If the file name is above or below the strip and you turn off rating, duration and size, resolution, view count, dates, folder path, and tags, the info column is removed and the frame strip takes the full width.
 
 ## Good to know
 

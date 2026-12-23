@@ -1,7 +1,7 @@
 {
   "id": "skin-filmstrip",
   "name": "Filmstrip",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "minAppVersion": "0.1.4",
   "description": "動画を 1 行ずつ、コマの帯と情報で並べる一覧のスキン。開かずに中身を流し見して選べます。",
   "descriptionKey": "filmstrip.manifest.description",
@@ -140,7 +140,7 @@
       "type": "number",
       "label": "詳細の文字の大きさ",
       "labelKey": "filmstrip.settings.infoFontSize.label",
-      "description": "右の欄の長さ・解像度・日付・パス・タグの文字の大きさ（px）。ファイル名とは別に決めます。大きくすると、欄に入るタグや日付が減ります",
+      "description": "右の欄の長さ・解像度・視聴回数・日付・パス・タグの文字の大きさ（px）。ファイル名とは別に決めます。大きくすると、欄に入るタグや日付が減ります",
       "descriptionKey": "filmstrip.settings.infoFontSize.description",
       "default": 12,
       "min": 10,
@@ -187,6 +187,14 @@
       "type": "toggle",
       "label": "解像度を出す",
       "labelKey": "filmstrip.settings.showResolution.label",
+      "default": true
+    },
+    "show_view_count": {
+      "type": "toggle",
+      "label": "視聴回数を出す",
+      "labelKey": "filmstrip.settings.showViewCount.label",
+      "description": "長さや解像度と同じ行に「視聴 3 回」のように出します",
+      "descriptionKey": "filmstrip.settings.showViewCount.description",
       "default": true
     },
     "show_dates": {
