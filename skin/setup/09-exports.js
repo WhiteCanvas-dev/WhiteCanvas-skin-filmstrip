@@ -14,6 +14,10 @@ return {
   onFrameEnter, onFrameLeave, isHovering,
   // 帯を横に送る
   onStripScroll, canSlide, slideStrip, onTrackPointerDown, onTrackWheel,
+  // 複数の選択（印）
+  markCount, onMarksClear, onMarkAll,
+  // ほかのアプリへのドラッグ
+  onFilePointerDown,
   // 詳細のモーダル
   modal, closeModal, modalStep, modalSections, modalGenState,
   onModalFrameClick, onModalFrameDblClick, onModalPlay, onModalRowAction, onModalRating, onModalGenerate,

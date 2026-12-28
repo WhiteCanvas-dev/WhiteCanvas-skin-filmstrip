@@ -127,6 +127,9 @@ function mountScroll(el) {
     scheduleLoad()
   })
   _resizeObserver.observe(el)
+  // 検索・並びを変えると一覧の枠が作り直される。見えなくなったものに操作が効かないように、印を外す
+  // （ライブラリの更新で読み直すだけのときは作り直されないので、印は残る）
+  clearMarks()
   viewH.value = el.clientHeight
   listW.value = el.clientWidth
   // 一覧の枠は読み込み中の間は画面から外れて作り直される。覚えている位置へ戻す
@@ -311,6 +314,7 @@ function buildRow(index) {
   const info = previewCache.get(item.media_id)
   const details = detailsCache.get(item.media_id)
   row.absent = absent
+  row.marked = isMarked(item.media_id)
   row.absentLabel = absent ? absentLabel(item) : ''
   // コマの情報をまだ読んでいない間は、作るボタンを出さない（読めたら帯かボタンのどちらかに決まる）
   row.infoLoaded = !!info
@@ -369,48 +373,59 @@ function ensureVisible(index) {
   else if (bottom > _scrollEl.scrollTop + viewH.value) _scrollEl.scrollTop = bottom - viewH.value
 }
 
-// 本体のビューアーで開く。前後へ送れるように、読み込み済みの前後の ID も渡す
+// 拡張子ごとに決めたアプリがあればそのアプリで、無ければ本体のビューアーで開く（デフォルト表示と同じ）。
+// ビューアーで前後へ送れるように、読み込み済みの前後の ID も渡す
 function openRow(index, startSec) {
   const item = itemAt(index)
   if (!item || absentKind(item)) return
-  const ids = []
-  let cur = 0
+  const items = []
   const from = Math.max(0, index - 200)
   const to = Math.min(provTotal.value, index + 200)
   for (let i = from; i < to; i++) {
     const it = itemAt(i)
-    if (!it) continue
-    if (i === index) cur = ids.length
-    ids.push(it.media_id)
+    if (it) items.push({ media_id: it.media_id })
   }
-  api.media.openViewer(item.media_id, ids, cur, typeof startSec === 'number' ? startSec : undefined).catch(function (e) {
+  api.media.open(item.media_id, items, typeof startSec === 'number' ? startSec : undefined).catch(function (e) {
     console.error('[skin-filmstrip] 開けませんでした:', e)
   })
 }
 
 // 帯（コマ・サムネイル）のクリックは選ぶだけ。右側（名前と情報）のクリックは選んで詳細を開く
-function onStripClick(row) {
-  selectRow(row.index)
+function onStripClick(row, ev) {
   focusRoot()
+  if (markClick(row.index, ev)) return
+  // 印を付けている間は、クリックだけで付け外しできる（デフォルト表示と同じ）
+  if (markCount.value > 0) toggleMark(row.index)
+  selectRow(row.index)
 }
-function onInfoClick(row) {
+function onInfoClick(row, ev) {
   if (!row.item) return
+  if (markClick(row.index, ev)) { focusRoot(); return }
   selectRow(row.index)
   openModal(row.index)
 }
-function onFrameDblClick(row, frame) {
+function onFrameDblClick(row, frame, ev) {
+  if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return
   selectRow(row.index)
   openRow(row.index, frame.timeSec)
 }
-function onThumbDblClick(row) {
+function onThumbDblClick(row, ev) {
+  if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return
   selectRow(row.index)
   // サムネイルの位置から開く（画像から選んだサムネイルは位置を持たないので、先頭から）
   openRow(row.index, typeof row.thumbSec === 'number' ? row.thumbSec : undefined)
 }
-function onRowContextMenu(row, ev) {
+// timeSec: 右クリックしたコマの位置。「プログラムから開く」がそこから開かせる（コマの外なら無し）
+function onRowContextMenu(row, ev, timeSec) {
   if (!row.item) return
+  // 印の付いていない行を右クリックしたら、その 1 件だけを対象にする（印は残す）
+  const targets = targetsOf(row.item.media_id)
   selectRow(row.index)
-  api.ui.showContextMenu({ mediaId: row.item.media_id, x: ev.clientX, y: ev.clientY }).catch(function () {})
+  api.ui.showContextMenu({
+    mediaId: row.item.media_id, x: ev.clientX, y: ev.clientY,
+    timeSec: typeof timeSec === 'number' ? timeSec : undefined,
+    mediaIds: targets,
+  }).catch(function () {})
 }
 // 行の星で評価を変えた（一覧の項目も合わせる）
 function onRowRating(row, rating) {
@@ -430,6 +445,11 @@ function onKey(ev) {
   const cur = selected.value < 0 ? visibleRange().first - 1 : selected.value
   const move = function (to) {
     const index = Math.max(0, Math.min(provTotal.value - 1, to))
+    // Shift を押しながら動かすと、起点からそこまでに印を付ける
+    if (ev.shiftKey && !modal.open) {
+      if (_markAnchor < 0 || markCount.value === 0) _markAnchor = selected.value >= 0 ? selected.value : index
+      markRange(_markAnchor, index)
+    }
     selectRow(index)
     if (modal.open) openModal(index)
     ev.preventDefault()
@@ -444,6 +464,14 @@ function onKey(ev) {
     case 'Enter':
       if (selected.value >= 0) { openRow(selected.value); ev.preventDefault() }
       break
+    case ' ':
+      // 印を付け外しして次の行へ（続けて押すと順に付けていける）
+      if (!modal.open && selected.value >= 0) {
+        toggleMark(selected.value)
+        if (selected.value < provTotal.value - 1) selectRow(selected.value + 1)
+      }
+      ev.preventDefault()
+      break
     case 'i':
     case 'I':
       if (modal.open) closeModal()
@@ -452,6 +480,7 @@ function onKey(ev) {
       break
     case 'Escape':
       if (modal.open) { closeModal(); ev.preventDefault() }
+      else if (markCount.value > 0) { clearMarks(); ev.preventDefault() }
       break
   }
 }

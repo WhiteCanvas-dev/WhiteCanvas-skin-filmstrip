@@ -7,6 +7,8 @@
   scrollbar-color: color-mix(in srgb, var(--skin-text-primary) 22%, transparent) transparent;
   /* スクロールバーの有無で帯の幅が変わらないように */
   scrollbar-gutter: stable;
+  /* Shift + クリックの範囲選択で、間の行に文字の選択（青い塗り）が付かないように。名前は詳細の画面でコピーできる */
+  user-select: none;
 }
 .fs-canvas {
   position: relative;
@@ -98,6 +100,24 @@
 .fs-row--selected:hover::before {
   width: 4px;
   background: var(--skin-accent);
+}
+
+/* 印を付けた行（複数の選択）。選んでいる行とは、地の濃さと左の余白のチェックで見分ける */
+.fs-row--marked,
+.fs-row--marked:hover {
+  background: var(--fs-marked);
+}
+.fs-row__mark {
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 13px;
+  height: 13px;
+  color: var(--skin-accent);
+  transform: translateY(-50%);
+}
+.fs-row__mark svg {
+  display: block;
 }
 
 /* ── コマの帯（コマどうしの隙間は 01-list.js の FRAME_GAP と同じ） ── */

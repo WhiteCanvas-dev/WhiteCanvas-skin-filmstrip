@@ -242,12 +242,49 @@ function canSlide(row, dir) {
 const DRAG_THRESHOLD = 4
 let _drag = null
 
+// ── ほかのアプリへのドラッグ ───────────────────────────────────
+// 押したまま動かしたら、動画のファイルを OS のドラッグとして渡す（離すまでマウスは OS が受け持つ）。
+// 送れる帯では横の動きは帯を送るのに使うので、帯の外（上下）へ引き出したときにファイルのドラッグに切り替える
+const FILE_DRAG_THRESHOLD = 6
+let _fileDrag = null
+
+function onFilePointerDown(mediaId, ev) {
+  if (ev.button !== 0 || ev.pointerType === 'touch' || !mediaId) return
+  if (ev.target.closest('button')) return
+  stopFileDragWatch()
+  _fileDrag = { id: mediaId, x: ev.clientX, y: ev.clientY }
+  window.addEventListener('pointermove', onFileDragMove)
+  window.addEventListener('pointerup', stopFileDragWatch)
+  window.addEventListener('pointercancel', stopFileDragWatch)
+}
+function onFileDragMove(ev) {
+  if (!_fileDrag) return
+  if ((ev.buttons & 1) === 0) { stopFileDragWatch(); return }
+  if (Math.hypot(ev.clientX - _fileDrag.x, ev.clientY - _fileDrag.y) < FILE_DRAG_THRESHOLD) return
+  const id = _fileDrag.id
+  stopFileDragWatch()
+  startFileDrag(id)
+}
+function stopFileDragWatch() {
+  _fileDrag = null
+  window.removeEventListener('pointermove', onFileDragMove)
+  window.removeEventListener('pointerup', stopFileDragWatch)
+  window.removeEventListener('pointercancel', stopFileDragWatch)
+}
+function startFileDrag(mediaId) {
+  clearHover()
+  api.media.startDrag(targetsOf(mediaId)).catch(function (e) {
+    console.error('[skin-filmstrip] ドラッグを始められませんでした:', e)
+  })
+}
+
 function onTrackPointerDown(row, ev) {
-  if (ev.button !== 0 || !row.overflow) return
+  if (ev.button !== 0) return
+  if (!row.overflow) { onFilePointerDown(row.id, ev); return }
   const el = ev.currentTarget
   // 慣性で流れている帯を押したら、そこで止める（つかみ直す）
   stopMomentum()
-  _drag = { el: el, pointerId: ev.pointerId, x: ev.clientX, left: el.scrollLeft, moved: false, samples: [] }
+  _drag = { el: el, id: row.id, pointerId: ev.pointerId, x: ev.clientX, y: ev.clientY, left: el.scrollLeft, moved: false, samples: [] }
   window.addEventListener('pointermove', onDragMove)
   window.addEventListener('pointerup', onDragEnd)
   window.addEventListener('pointercancel', onDragEnd)
@@ -255,6 +292,12 @@ function onTrackPointerDown(row, ev) {
 function onDragMove(ev) {
   if (!_drag || ev.pointerId !== _drag.pointerId) return
   const dx = ev.clientX - _drag.x
+  if (pulledOut(ev, dx)) {
+    const id = _drag.id
+    endTrackDrag()
+    startFileDrag(id)
+    return
+  }
   if (!_drag.moved) {
     if (Math.abs(dx) < DRAG_THRESHOLD) return
     _drag.moved = true
@@ -276,8 +319,27 @@ function onDragMove(ev) {
     })
   }
 }
+// 帯から上下に引き出したか。送り始める前なら縦の動きが勝っていれば、送っている最中なら帯の外に出たら切り替える
+function pulledOut(ev, dx) {
+  if (!_drag.moved) {
+    const dy = Math.abs(ev.clientY - _drag.y)
+    return dy >= FILE_DRAG_THRESHOLD && dy > Math.abs(dx)
+  }
+  const r = _drag.el.getBoundingClientRect()
+  return ev.clientY < r.top - FILE_DRAG_THRESHOLD || ev.clientY > r.bottom + FILE_DRAG_THRESHOLD
+}
 function onDragEnd(ev) {
   if (!_drag || (ev && ev.pointerId !== _drag.pointerId)) return
+  const d = endTrackDrag()
+  if (!d.moved) return
+  // 動かしたあとに来るクリックは捨てる（離した所の行を選び直さない）
+  const swallow = function (e) { e.stopPropagation(); e.preventDefault() }
+  window.addEventListener('click', swallow, { capture: true, once: true })
+  setTimeout(function () { window.removeEventListener('click', swallow, { capture: true }) }, 0)
+  startMomentum(d.el, releaseVelocity(d.samples))
+}
+// 帯をつかむのをやめる（見張りを外し、掴んだポインタを離す）。やめたときの状態を返す
+function endTrackDrag() {
   window.removeEventListener('pointermove', onDragMove)
   window.removeEventListener('pointerup', onDragEnd)
   window.removeEventListener('pointercancel', onDragEnd)
@@ -285,14 +347,11 @@ function onDragEnd(ev) {
   _drag = null
   // 待っている最後の位置を書いてから終える
   if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; d.el.scrollLeft = d.target }
-  if (!d.moved) return
-  d.el.classList.remove('fs-strip__track--dragging')
-  try { d.el.releasePointerCapture(d.pointerId) } catch (e) { /* もう離れている */ }
-  // 動かしたあとに来るクリックは捨てる（離した所の行を選び直さない）
-  const swallow = function (e) { e.stopPropagation(); e.preventDefault() }
-  window.addEventListener('click', swallow, { capture: true, once: true })
-  setTimeout(function () { window.removeEventListener('click', swallow, { capture: true }) }, 0)
-  startMomentum(d.el, releaseVelocity(d.samples))
+  if (d.moved) {
+    d.el.classList.remove('fs-strip__track--dragging')
+    try { d.el.releasePointerCapture(d.pointerId) } catch (e) { /* もう離れている */ }
+  }
+  return d
 }
 
 // ── 慣性 ───────────────────────────────────────────────────────

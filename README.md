@@ -21,16 +21,21 @@ A list skin for videos. Each row shows a video as a strip of frames next to its 
 |---|---|
 | Click a row | Select it |
 | Click the name or details | Open the details window |
-| Double-click a frame | Play from that frame in the viewer |
+| <kbd>Ctrl</kbd> + click / <kbd>Space</kbd> | Select several videos (again to deselect). <kbd>Space</kbd> then moves to the next row |
+| <kbd>Shift</kbd> + click / <kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> | Select a range |
+| Double-click a frame | Play from that frame (in the app you chose for that file type, or in the viewer) |
 | Double-click the thumbnail | Play from the thumbnail position |
 | Hover over a frame | Play that part muted (can be turned off) |
 | Drag the strip / mouse wheel over it | Slide the frames sideways |
+| Drag a frame or the thumbnail to another app | Hand over the video file (pull up or down out of a strip that slides sideways) |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Move the selection one row (in the details window, move to the previous / next video) |
 | <kbd>PageUp</kbd> <kbd>PageDown</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Move the selection by a page / to the first or last video |
 | <kbd>Enter</kbd> | Play the selected video |
 | <kbd>I</kbd> | Open or close the details window |
-| <kbd>Esc</kbd> | Close the details window |
-| Right-click a row | Open the same context menu as the default view |
+| <kbd>Esc</kbd> | Close the details window / clear the selection of several videos |
+| Right-click a row | Open the same context menu as the default view ("Open with" on a frame starts from that frame) |
+
+While several videos are selected, the context menu (move, copy, tags, trash and so on) and dragging to another app apply to all of them. The bar at the bottom has "Select all" for the whole list and "Cancel" to clear the selection. Changing the search or the sort order clears the selection.
 
 In the details window, click a frame to start from there with the play button (click it again to go back to the thumbnail position), and double-click a frame to play from it right away. Click the path to show the file in Explorer.
 

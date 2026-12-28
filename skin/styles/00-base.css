@@ -20,6 +20,7 @@ html, body, #app {
   --fs-line: color-mix(in srgb, var(--skin-text-primary) 7%, transparent);
   --fs-hover: color-mix(in srgb, var(--skin-text-primary) 4%, transparent);
   --fs-selected: color-mix(in srgb, var(--skin-accent) 9%, transparent);
+  --fs-marked: color-mix(in srgb, var(--skin-accent) 18%, transparent);
   --fs-dim: color-mix(in srgb, var(--skin-text-secondary) 70%, transparent);
 }
 
@@ -115,6 +116,59 @@ html, body, #app {
 .fs-icon-btn:hover {
   background: color-mix(in srgb, var(--skin-text-primary) 10%, transparent);
   color: var(--skin-text-primary);
+}
+
+/* 複数を選んでいる間のバー。位置と見た目はデフォルト表示の .check-action-bar に合わせる */
+.fs-marks {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--skin-border);
+  border-radius: 24px;
+  background: var(--skin-bg-elevated);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.35);
+  color: var(--skin-text-primary);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.fs-marks__count {
+  font-size: 13px;
+  font-weight: 500;
+}
+.fs-marks__btn {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--skin-bg-base);
+  color: var(--skin-text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.fs-marks__btn:hover {
+  background: color-mix(in srgb, var(--skin-bg-base) 60%, var(--skin-text-primary) 40%);
+}
+.fs-marks__btn:focus-visible {
+  outline: 2px solid var(--skin-accent);
+  outline-offset: 2px;
+}
+.fs-marks__btn--cancel {
+  background: transparent;
+  color: var(--skin-text-secondary);
+}
+.fs-marks__btn--cancel:hover {
+  background: color-mix(in srgb, transparent 70%, var(--skin-text-primary) 30%);
+  color: var(--skin-text-primary);
+}
+/* バーが出ている間は、知らせをその上に出す */
+.fs-marks ~ .fs-notice {
+  bottom: 76px;
 }
 
 /* ── 知らせ（コマを作れないときなど） ── */

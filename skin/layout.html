@@ -27,11 +27,11 @@
   </tool-bar>
 
   <media-provider class="fs-provider">
-    <template v-slot:default="{ items, totalCount, loading, error, requestItemRange }">
+    <template v-slot:default="{ items, totalCount, loading, error, requestItemRange, loadAllIds }">
       <div
         class="fs-body"
-        @vue:mounted="bindProvider(items, totalCount, requestItemRange)"
-        @vue:updated="bindProvider(items, totalCount, requestItemRange)"
+        @vue:mounted="bindProvider(items, totalCount, requestItemRange, loadAllIds)"
+        @vue:updated="bindProvider(items, totalCount, requestItemRange, loadAllIds)"
       >
         <div v-if="loading" class="fs-message">{{ t('filmstrip.loading') }}</div>
         <div v-else-if="error" class="fs-message fs-message--error">{{ error }}</div>
@@ -42,14 +42,17 @@
               v-for="row in rows"
               :key="row.id || ('n' + row.index)"
               class="fs-row"
-              :class="{ 'fs-row--selected': row.index === selected, 'fs-row--absent': !!row.absent }"
+              :class="{ 'fs-row--selected': row.index === selected, 'fs-row--absent': !!row.absent, 'fs-row--marked': !!row.marked }"
               :style="{ transform: 'translateY(' + row.top + 'px)', height: rowH + 'px' }"
               :data-index="row.index"
               :data-media-id="row.id"
               @contextmenu.prevent="onRowContextMenu(row, $event)"
             >
+              <span v-if="row.marked" class="fs-row__mark" data-act="mark" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
               <!-- ファイル名を帯の上に出す設定のとき。読み込む前の行でも高さは取る（コマの位置がずれないように） -->
-              <div v-if="namePos === 'top'" class="fs-name-bar fs-name-bar--top" :class="{ 'fs-name-bar--wrap': nameWrap }" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
+              <div v-if="namePos === 'top'" class="fs-name-bar fs-name-bar--top" :class="{ 'fs-name-bar--wrap': nameWrap }" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row, $event)">
                 <div v-if="row.item" class="fs-name-bar__text">{{ row.item.filename }}<span v-if="infoHidden && row.absent" class="fs-info__badge">{{ row.absentLabel }}</span></div>
               </div>
               <div class="fs-row__main">
@@ -65,7 +68,7 @@
                   class="fs-strip"
                   :class="{ 'fs-strip--more-left': canSlide(row, -1), 'fs-strip--more-right': canSlide(row, 1) }"
                   :style="{ width: stripW + 'px', height: frameH + 'px' }"
-                  @click="onStripClick(row)"
+                  @click="onStripClick(row, $event)"
                 >
                   <template v-if="row.frames.length > 0">
                    <!-- 枠に入らないコマは横に送る（Shift + ホイール・横のホイール・両端の矢印） -->
@@ -79,7 +82,8 @@
                       :title="t('filmstrip.thumbLabel')"
                       @mouseenter="onFrameEnter(row, -1)"
                       @mouseleave="onFrameLeave()"
-                      @dblclick="onThumbDblClick(row)"
+                      @dblclick="onThumbDblClick(row, $event)"
+                      @contextmenu.prevent.stop="onRowContextMenu(row, $event, row.thumbSec)"
                     >
                       <img :src="thumbSrc(row.id)" alt="" loading="lazy" draggable="false" />
                       <preview-clip v-if="isHovering(row, -1)" :media-id="row.id" :seconds="5" />
@@ -96,7 +100,8 @@
                       :style="{ width: frameW + 'px' }"
                       @mouseenter="onFrameEnter(row, f.timeSec)"
                       @mouseleave="onFrameLeave()"
-                      @dblclick="onFrameDblClick(row, f)"
+                      @dblclick="onFrameDblClick(row, f, $event)"
+                      @contextmenu.prevent.stop="onRowContextMenu(row, $event, f.timeSec)"
                     >
                       <img :src="f.url" alt="" loading="lazy" draggable="false" />
                       <preview-clip v-if="isHovering(row, f.timeSec)" :media-id="row.id" :start-sec="f.timeSec" :seconds="5" />
@@ -116,10 +121,11 @@
                     <div
                       class="fs-frame fs-frame--thumb"
                       data-act="thumb"
+                      @pointerdown="onFilePointerDown(row.id, $event)"
                       :style="{ width: frameW + 'px' }"
                       @mouseenter="onFrameEnter(row, -1)"
                       @mouseleave="onFrameLeave()"
-                      @dblclick="onThumbDblClick(row)"
+                      @dblclick="onThumbDblClick(row, $event)"
                     >
                       <img :src="thumbSrc(row.id)" alt="" loading="lazy" draggable="false" />
                       <preview-clip v-if="isHovering(row, -1)" :media-id="row.id" :seconds="5" />
@@ -141,7 +147,7 @@
                 </div>
 
                 <!-- 名前と情報。クリックで詳細のモーダルを開く（星だけは評価の編集） -->
-                <div v-if="!infoHidden" class="fs-info" data-act="info" :style="{ width: infoW + 'px' }" @click="onInfoClick(row)">
+                <div v-if="!infoHidden" class="fs-info" data-act="info" :style="{ width: infoW + 'px' }" @click="onInfoClick(row, $event)">
                   <div v-if="namePos === 'right'" class="fs-info__name" :title="row.item.filename">{{ row.item.filename }}</div>
                   <div class="fs-info__meta">
                     <span v-for="(s, i) in row.stats" :key="i" class="fs-info__stat">{{ s }}</span>
@@ -171,7 +177,7 @@
               </template>
               </div>
               <!-- ファイル名を帯の下に出す設定のとき。読み込む前の行でも高さは取る（コマの位置がずれないように） -->
-              <div v-if="namePos === 'bottom'" class="fs-name-bar" :class="{ 'fs-name-bar--wrap': nameWrap }" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row)">
+              <div v-if="namePos === 'bottom'" class="fs-name-bar" :class="{ 'fs-name-bar--wrap': nameWrap }" data-act="name-bar" :title="row.item ? row.item.filename : null" @click="row.item && onInfoClick(row, $event)">
                 <div v-if="row.item" class="fs-name-bar__text">{{ row.item.filename }}<span v-if="infoHidden && row.absent" class="fs-info__badge">{{ row.absentLabel }}</span></div>
               </div>
             </div>
@@ -180,6 +186,13 @@
       </div>
     </template>
   </media-provider>
+
+  <!-- 印を付けた件数・全て選択・キャンセル（デフォルト表示と同じ位置と見た目） -->
+  <div v-if="markCount > 0" class="fs-marks" data-act="marks">
+    <span class="fs-marks__count" role="status">{{ t('filmstrip.markCount', { count: markCount }) }}</span>
+    <button type="button" class="fs-marks__btn" data-act="marks-all" @click="onMarkAll()">{{ t('filmstrip.markAll') }}</button>
+    <button type="button" class="fs-marks__btn fs-marks__btn--cancel" data-act="marks-clear" @click="onMarksClear()">{{ t('filmstrip.markClear') }}</button>
+  </div>
 
   <div v-if="notice" class="fs-notice" data-act="notice" role="status">{{ notice }}</div>
 
@@ -201,7 +214,7 @@
 
       <div class="fs-modal__body">
         <div class="fs-modal__left">
-          <div class="fs-modal__stage" data-act="modal-stage" @dblclick="onModalPlay()">
+          <div class="fs-modal__stage" data-act="modal-stage" @pointerdown="onFilePointerDown(modal.mediaId, $event)" @dblclick="onModalPlay()">
             <img v-if="modal.mediaId" :src="thumbSrc(modal.mediaId)" alt="" draggable="false" />
             <preview-clip
               v-if="modal.mediaId && modal.item && !absentLabel(modal.item)"
@@ -224,6 +237,7 @@
               :title="t('filmstrip.frameAt', { time: formatClock(f.timeSec) })"
               @click="onModalFrameClick(f)"
               @dblclick="onModalFrameDblClick(f)"
+              @pointerdown="onFilePointerDown(modal.mediaId, $event)"
             >
               <img :src="f.url" alt="" loading="lazy" draggable="false" />
               <span class="fs-frame__time">{{ formatClock(f.timeSec) }}</span>

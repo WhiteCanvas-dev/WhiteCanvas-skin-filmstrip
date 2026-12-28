@@ -72,10 +72,12 @@ const provTotal = ref(0)
 // 一覧の中身が埋まった・書き換わったことを rows に伝える（配列の中身の差し替えを確実に拾うため）
 const provTick = ref(0)
 let _requestItemRange = null
+let _loadAllIds = null
 let _headId = null
 
-function bindProvider(items, totalCount, requestItemRange) {
+function bindProvider(items, totalCount, requestItemRange, loadAllIds) {
   _requestItemRange = requestItemRange
+  _loadAllIds = loadAllIds
   if (provItems.value !== items) {
     // 一覧が丸ごと入れ替わった（検索・並びの変更、ライブラリの更新）。先頭が変わっていれば別の一覧として先頭に戻し、
     // 同じなら位置を保つ（取り込みの知らせのたびに先頭へ飛ばないように）
