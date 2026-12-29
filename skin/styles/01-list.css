@@ -210,6 +210,8 @@
   color: #111;
 }
 .fs-frame {
+  /* 乗せたときの再生も、コマの絵と同じ収め方にする（違うと、乗せた瞬間に絵の大きさが変わって見える） */
+  --preview-clip-fit: var(--wc-thumb-fit, cover);
   position: relative;
   flex-shrink: 0;
   height: 100%;
@@ -221,7 +223,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--wc-thumb-fit, cover);
   transition: filter 0.15s;
 }
 /* 乗せているコマだけを明るく残す（帯の中のどこを見ているかが分かる） */

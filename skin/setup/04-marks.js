@@ -34,6 +34,25 @@ function onMarkAll() {
     showNotice(tr('markAllFailed'))
   })
 }
+// 今の一覧の全部に付いていれば外し、そうでなければ全部に付ける
+function onMarkToggleAll() {
+  if (markCount.value === 0 || !_loadAllIds) { onMarkAll(); return }
+  const seq = ++_markSeq
+  _loadAllIds().then(function (ids) {
+    if (seq !== _markSeq) return
+    if (ids.length > 0 && ids.every(isMarked)) clearMarks()
+    else marks.value = new Set(ids)
+  }).catch(function (e) {
+    console.error('[skin-filmstrip] 全件の ID を取れませんでした:', e)
+    showNotice(tr('markAllFailed'))
+  })
+}
+// キーコンフィグのマークの操作（本体 0.1.10 から）
+api.events.onMarkCommand(function (command) {
+  if (command === 'all') onMarkAll()
+  else if (command === 'none') clearMarks()
+  else onMarkToggleAll()
+}).catch(function () {})
 // 右クリック・ドラッグの対象。印の付いたものの上なら印の全部、そうでなければその 1 件
 function targetsOf(id) {
   return isMarked(id) ? Array.from(marks.value) : [id]

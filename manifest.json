@@ -1,8 +1,8 @@
 {
   "id": "skin-filmstrip",
   "name": "Filmstrip",
-  "version": "0.5.1",
-  "minAppVersion": "0.1.9",
+  "version": "0.5.3",
+  "minAppVersion": "0.1.10",
   "description": "動画を 1 行ずつ、コマの帯と情報で並べる一覧のスキン。開かずに中身を流し見して選べます。",
   "descriptionKey": "filmstrip.manifest.description",
   "author": "WhiteCanvas",

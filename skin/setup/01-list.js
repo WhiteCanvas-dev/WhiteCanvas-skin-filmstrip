@@ -479,8 +479,10 @@ function onKey(ev) {
       ev.preventDefault()
       break
     case 'Escape':
-      if (modal.open) { closeModal(); ev.preventDefault() }
-      else if (markCount.value > 0) { clearMarks(); ev.preventDefault() }
+      if (modal.open) { closeModal(); ev.preventDefault(); break }
+      // 選んでいる行と、複数の選択をまとめて外す（既定の動きは止めない。ボタンに残ったフォーカスは本体が外す）
+      selected.value = -1
+      if (markCount.value > 0) clearMarks()
       break
   }
 }

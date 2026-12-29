@@ -32,7 +32,7 @@ A list skin for videos. Each row shows a video as a strip of frames next to its 
 | <kbd>PageUp</kbd> <kbd>PageDown</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Move the selection by a page / to the first or last video |
 | <kbd>Enter</kbd> | Play the selected video |
 | <kbd>I</kbd> | Open or close the details window |
-| <kbd>Esc</kbd> | Close the details window / clear the selection of several videos |
+| <kbd>Esc</kbd> | Close the details window / clear the selection (including several videos) |
 | Right-click a row | Open the same context menu as the default view ("Open with" on a frame starts from that frame) |
 
 While several videos are selected, the context menu (move, copy, tags, trash and so on) and dragging to another app apply to all of them. The bar at the bottom has "Select all" for the whole list and "Cancel" to clear the selection. Changing the search or the sort order clears the selection.
